@@ -1,8 +1,8 @@
 # GENIE — PROJECT SCOPE
 
 **Phase:** Phase 1 — Workflow Foundation  
-**Version:** 1.0  
-**Status:** Approved
+**Version:** 1.1  
+**Status:** Draft — Pending Team Review (cập nhật từ v1.0 đã Approved)
 
 ## 1. Project Scope
 
@@ -11,7 +11,7 @@
 **SOP Analysis**
 
 - Sử dụng SOP từ Amazon SOP-Bench làm cơ sở thu thập và phân tích yêu cầu.
-- Phân tích các SOP thuộc nhiều lĩnh vực nghiệp vụ.
+- Lựa chọn và phân tích các SOP phù hợp với khả năng được hỗ trợ trong Phase 1, không giới hạn domain và không bắt buộc bao phủ toàn bộ benchmark.
 - Xác định các thành phần và chức năng cần thiết để xây dựng workflow từ SOP.
 
 **Workflow Management**
@@ -35,16 +35,14 @@
   - **Trigger / Start:** Khởi động workflow.
   - **Output:** Trả về kết quả của workflow.
   - **Conditional / Control:** Phân nhánh theo điều kiện.
-  - **Extract Value:** Trích xuất và lưu trữ giá trị.
   - **Loop:** Thực hiện tác vụ lặp.
   - **Tool / Action:** Thực hiện hành động hoặc tính toán thông qua tool.
-  - **Transformation / Mapping:** Chuyển đổi và ánh xạ dữ liệu.
-  - **Error Handling:** Xử lý lỗi trong workflow.
+  - **Transformation / Mapping:** Chuyển đổi, ánh xạ dữ liệu và gán/cập nhật biến workflow.
 
 **Edge System**
 
 - Kết nối các node trong workflow.
-- Biểu diễn Control Flow và Data Flow giữa các node.
+- Biểu diễn Control Flow và Data Flow giữa các node; hỗ trợ Data Binding để truy xuất dữ liệu.
 
 **Visual Workflow Builder**
 
@@ -60,7 +58,7 @@
 
 - Thực thi các workflow hợp lệ.
 - Điều phối các node và quản lý luồng dữ liệu, luồng thực thi.
-- Quản lý trạng thái, kết quả và lỗi trong quá trình thực thi.
+- Quản lý trạng thái, kết quả và lỗi trong quá trình thực thi; xử lý lỗi ở cấp hệ thống, không cần Error Handling Node độc lập.
 
 **Tool Management**
 
@@ -104,12 +102,12 @@
 ### 2.1. Documentation
 
 - **SOP Analysis Document:** Phân tích các SOP được lựa chọn và xác định yêu cầu.
-- **Software Requirements Specification (SRS):** Đặc tả yêu cầu phần mềm.
+- **Software Requirements Specification (SRS):** Đặc tả yêu cầu phần mềm chính thức sau khi được duyệt; kèm bản Overview chỉ để tham khảo nhanh.
 - **Software Design Description (SDD):** Mô tả thiết kế và kiến trúc hệ thống.
 - **ERD:** Sơ đồ mô hình dữ liệu.
 - **Workflow & Node Specification:** Đặc tả cấu trúc workflow, node, edge và tool.
 - **API Specification:** Đặc tả giao tiếp API.
-- **Test Plan & Test Cases:** Kế hoạch và các trường hợp kiểm thử.
+- **Test Plan & Test Cases:** Kế hoạch và các trường hợp kiểm thử; phương pháp đánh giá SOP do nhóm phụ trách OI-11 xác định trong kế hoạch đánh giá (có thể tích hợp vào Test Plan).
 - **Test Results & Evaluation Report:** Kết quả kiểm thử và đánh giá Phase 1.
 - **Deployment Guide:** Hướng dẫn thiết lập và triển khai hệ thống.
 
