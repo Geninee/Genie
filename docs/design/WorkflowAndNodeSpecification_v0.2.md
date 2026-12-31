@@ -3,7 +3,7 @@
 **Phase:** Phase 1 — Workflow Foundation  
 **Version:** 0.2  
 **Status:** Draft — Pending Team Review  
-**Baseline:** [Scope v1.1](../Scope_v1.1.md), [SRS Detail](../SRS_Detail.md), branch `docs/project-docs`.  
+**Baseline:** [Scope v1.1](https://github.com/Geninee/Genie/blob/5e1c463ea8d9139572d36df10d53f4f9851f33b8/docs/Scope_v1.1.md), [SRS Detail](../SRS_Detail.md), branch `docs/project-docs`.  
 **Role:** Shared workflow contract for Editor, Validator, Engine, LLM Generation and Tester.
 
 ## 1. Purpose & reading rules
