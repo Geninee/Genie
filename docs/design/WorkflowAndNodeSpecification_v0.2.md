@@ -3,12 +3,12 @@
 **Phase:** Phase 1 — Workflow Foundation  
 **Version:** 0.2  
 **Status:** Draft — Pending Team Review  
-**Baseline:** [Scope v1.1](Scope_v1.1.md), [SRS v0.4](SRS_v0.4.md), branch `docs/project-docs`.  
+**Baseline:** [Scope v1.1](../Scope_v1.1.md), [SRS Detail](../SRS_Detail.md), branch `docs/project-docs`.  
 **Role:** Shared workflow contract for Editor, Validator, Engine, LLM Generation and Tester.
 
 ## 1. Purpose & reading rules
 
-- SRS chi tiết là Single Source of Truth cho yêu cầu. [Overview](SRS_Overview.md) chỉ để đọc nhanh.
+- SRS chi tiết là Single Source of Truth cho yêu cầu. [SRS List](../SRS_List.md) chỉ để đọc nhanh.
 - Tài liệu này đề xuất contract kỹ thuật cho OI-08, OI-14 và phần nhánh lỗi của OI-07. Chưa thay trạng thái OI. Sau khi duyệt, các module dùng đúng contract chung. Nếu mâu thuẫn SRS/Scope, đưa ra review.
 - Chỉ hỗ trợ `start`, `output`, `conditional`, `loop`, `tool`, `transformation`. Không Extract Value, Error Handling, Merge, LLM hay Code Node. Không arbitrary code, parallel/distributed execution, nested loop, sub-workflow, auto retry/rollback.
 - Framework, DB, API, provider, timeout/retention và phương pháp benchmark thuộc tài liệu khác (§11).
