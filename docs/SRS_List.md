@@ -1,14 +1,14 @@
 # GENIE — DANH SÁCH TÍNH NĂNG (SRS LIST)
 
-**Phiên bản:** 0.6  
+**Phiên bản:** 0.10\
 **Giai đoạn:** Phase 1 — Nền tảng Workflow  
-**Trạng thái:** Bản rút gọn — Dẫn xuất từ SRS_Detail.md v0.6  
+**Trạng thái:** Bản rút gọn — Dẫn xuất từ SRS_Detail.md v0.10\
 **Tài liệu chuẩn:** [SRS_Detail.md](SRS_Detail.md)  
 **Mục đích:** Tra cứu nhanh các tính năng thuộc phạm vi Phase 1.
 
 ## Cách sử dụng
 
-- Mỗi dòng là một yêu cầu chức năng (FR) đang có hiệu lực trong SRS_Detail.md.
+- Mỗi dòng trong mục 3 là một yêu cầu chức năng (FR). Mục 4 liệt kê các quy tắc nghiệp vụ và Workflow (BR) đang có hiệu lực.
 - Mã và tên tính năng là liên kết trực tiếp đến yêu cầu đầy đủ tương ứng trong [SRS_Detail.md](SRS_Detail.md).
 - Mô tả ở đây chỉ tóm tắt mục đích của tính năng; không thay thế nội dung yêu cầu, quy tắc hoặc tiêu chí nghiệm thu.
 - Khi cần biết điều kiện, hành vi chi tiết, trường hợp lỗi hoặc Acceptance Criteria (AC), mở yêu cầu tương ứng trong SRS_Detail.md.
@@ -16,8 +16,8 @@
 
 ## Phạm vi bản rút gọn
 
-- Bao gồm **75 tính năng chức năng** thuộc 10 phân hệ.
-- Chỉ liệt kê tính năng; không lặp lại Acceptance Criteria, mô hình dữ liệu, yêu cầu phi chức năng hoặc nhật ký quyết định.
+- Bao gồm **80 yêu cầu chức năng** thuộc 11 phân hệ.
+- Liệt kê FR và BR; không lặp lại Acceptance Criteria, mô hình dữ liệu, yêu cầu phi chức năng hoặc nhật ký quyết định.
 - Các mục đã loại bỏ khỏi phạm vi hiện tại không được liệt kê như tính năng đang hỗ trợ.
 
 ## Mục lục
@@ -32,19 +32,20 @@
 - [3.8. Quản lý Tool](#phan-3-8)
 - [3.9. Tích hợp LLM](#phan-3-9)
 - [3.10. Theo dõi thực thi](#phan-3-10)
+- [3.11. Quản lý tài khoản](#phan-3-11)
+- [4. Quy tắc nghiệp vụ và Workflow](#phan-4)
 
 ---
 
 <a id="phan-3-1"></a>
 
-## 3.1. Quản lý Workflow (7 tính năng)
+## 3.1. Quản lý Workflow (6 tính năng)
 
 - **[FR-WM-01 — Tạo Workflow](SRS_Detail.md#fr-wm-01)** — Tạo Workflow mới với mã định danh, mô tả và cấu trúc ban đầu.
 - **[FR-WM-02 — Xem danh sách và chi tiết Workflow](SRS_Detail.md#fr-wm-02)** — Xem danh sách Workflow đang hoạt động và mở thông tin chi tiết của một Workflow.
 - **[FR-WM-03 — Chỉnh sửa Workflow trong Draft](SRS_Detail.md#fr-wm-03)** — Chỉnh sửa thông tin, Node, Edge và cấu hình trong Draft.
 - **[FR-WM-04 — Lưu và mở lại Draft](SRS_Detail.md#fr-wm-04)** — Lưu và mở lại Draft, kể cả khi Draft chưa hợp lệ, đồng thời bảo toàn nội dung đã lưu.
-- **[FR-WM-05 — Xóa Workflow](SRS_Detail.md#fr-wm-05)** — Xóa mềm Workflow mà không xóa vật lý dữ liệu liên quan.
-- **[FR-WM-06 — Khai báo dữ liệu của Workflow](SRS_Detail.md#fr-wm-06)** — Khai báo đầu vào, đầu ra và biến trong Workflow Definition.
+- **[FR-WM-05 — Xóa Workflow](SRS_Detail.md#fr-wm-05)** — Xóa mềm Workflow, hủy Run đang chạy và bảo toàn Version, lịch sử thực thi.
 - **[FR-WM-07 — Dùng chung mô hình Workflow](SRS_Detail.md#fr-wm-07)** — Dùng cùng một mô hình Workflow cho nội dung tạo thủ công và nội dung do LLM sinh.
 
 <a id="phan-3-2"></a>
@@ -67,12 +68,12 @@
 - **[FR-NODE-03 — Hợp đồng của từng loại Node](SRS_Detail.md#fr-node-03)** — Xác định đầu vào, đầu ra, cấu hình, quy tắc kết nối và hành vi thực thi của từng loại Node.
 - **[FR-NODE-04 — Hợp đồng dùng chung cho Node](SRS_Detail.md#fr-node-04)** — Cung cấp hợp đồng chung để bộ kiểm tra và Execution Engine làm việc với các loại Node đã đăng ký.
 - **[FR-NODE-05 — Truy cập dữ liệu từ nhiều nguồn](SRS_Detail.md#fr-node-05)** — Cho phép Node đọc Workflow Input, biến và đầu ra của các Node đã chạy trong cùng Run.
-- **[FR-NODE-06 — Trigger / Start Node](SRS_Detail.md#fr-node-06)** — Nhận yêu cầu chạy và dữ liệu đầu vào; mỗi Workflow đủ điều kiện chạy phải có đúng một Start Node.
+- **[FR-NODE-06 — Trigger Node](SRS_Detail.md#fr-node-06)** — Nhận yêu cầu chạy và dữ liệu đầu vào; mỗi Workflow đủ điều kiện chạy phải có đúng một Trigger Node.
 - **[FR-NODE-07 — Output Node](SRS_Detail.md#fr-node-07)** — Đọc dữ liệu theo binding, trả Business Result có cấu trúc và kết thúc Run.
-- **[FR-NODE-08 — Conditional / Control Node](SRS_Detail.md#fr-node-08)** — Đánh giá điều kiện và chọn đúng một nhánh True hoặc False.
+- **[FR-NODE-08 — Control Node](SRS_Detail.md#fr-node-08)** — Đánh giá điều kiện và chọn đúng một nhánh True hoặc False.
 - **[FR-NODE-10 — Loop Node](SRS_Detail.md#fr-node-10)** — Lặp tuần tự qua từng phần tử của một collection bằng For Each.
-- **[FR-NODE-11 — Tool / Action Node](SRS_Detail.md#fr-node-11)** — Gọi Tool đã đăng ký với bộ tham số hợp lệ.
-- **[FR-NODE-12 — Transformation / Mapping Node](SRS_Detail.md#fr-node-12)** — Chuyển đổi kiểu, ánh xạ hoặc tổng hợp dữ liệu từ một hay nhiều nguồn theo cấu hình.
+- **[FR-NODE-11 — Action Node](SRS_Detail.md#fr-node-11)** — Gọi Tool đã đăng ký với bộ tham số hợp lệ.
+- **[FR-NODE-12 — Transform Node](SRS_Detail.md#fr-node-12)** — Chuyển đổi kiểu, ánh xạ hoặc tổng hợp dữ liệu từ một hay nhiều nguồn theo cấu hình.
 
 <a id="phan-3-4"></a>
 
@@ -102,7 +103,7 @@
 ## 3.6. Kiểm tra tính hợp lệ của Workflow (8 tính năng)
 
 - **[FR-VAL-01 — Kiểm tra theo yêu cầu và trước khi chạy](SRS_Detail.md#fr-val-01)** — Kiểm tra Draft/Version theo yêu cầu và kiểm tra lại Version trước mỗi Run.
-- **[FR-VAL-02 — Kiểm tra định danh, loại Node, Edge và điểm bắt đầu/kết thúc](SRS_Detail.md#fr-val-02)** — Kiểm tra mã định danh, loại Node, Edge, số lượng Start và sự tồn tại của Output hợp lệ.
+- **[FR-VAL-02 — Kiểm tra định danh, loại Node, Edge và điểm bắt đầu/kết thúc](SRS_Detail.md#fr-val-02)** — Kiểm tra mã định danh, loại Node, Edge, số lượng Trigger và sự tồn tại của Output hợp lệ.
 - **[FR-VAL-03 — Kiểm tra cấu hình và kiểu dữ liệu](SRS_Detail.md#fr-val-03)** — Kiểm tra cấu hình bắt buộc, kiểu dữ liệu, tính tương thích đầu vào/đầu ra và cấu hình gán biến có thể xác định tĩnh.
 - **[FR-VAL-04 — Kiểm tra nhánh, Loop và đường đi](SRS_Detail.md#fr-val-04)** — Kiểm tra nhánh thường, nhánh lỗi, Loop và các đường đi trong Workflow.
 - **[FR-VAL-05 — Kiểm tra biến, Data Binding và Tool](SRS_Detail.md#fr-val-05)** — Kiểm tra tham chiếu biến, Data Binding và Tool.
@@ -121,7 +122,7 @@
 - **[FR-EXEC-05 — Thực thi các loại Node được hỗ trợ](SRS_Detail.md#fr-exec-05)** — Thực thi 6 loại Node được hỗ trợ theo đúng thứ tự và quy tắc của từng loại.
 - **[FR-EXEC-06 — Ghi nhận và xử lý lỗi thực thi](SRS_Detail.md#fr-exec-06)** — Phát hiện và ghi nhận lỗi phát sinh trong lúc chạy liên quan đến dữ liệu, Tool hoặc Node.
 - **[FR-EXEC-07 — Chuyển sang nhánh lỗi](SRS_Detail.md#fr-exec-07)** — Chuyển sang nhánh lỗi hợp lệ đã cấu hình khi Node gặp lỗi có thể xử lý.
-- **[FR-EXEC-08 — Trả trạng thái thực thi riêng với kết quả nghiệp vụ](SRS_Detail.md#fr-exec-08)** — Trả trạng thái thực thi riêng biệt với kết quả nghiệp vụ nếu có.
+- **[FR-EXEC-08 — Trả trạng thái thực thi riêng với kết quả nghiệp vụ](SRS_Detail.md#fr-exec-08)** — Trả trạng thái thực thi riêng biệt với kết quả nghiệp vụ nếu có, bao gồm Cancelled khi xóa mềm Workflow.
 - **[FR-EXEC-09 — Áp dụng giới hạn thực thi](SRS_Detail.md#fr-exec-09)** — Áp dụng giới hạn hữu hạn cho thời gian Run, thời gian gọi Tool và số lượt Loop.
 - **[FR-EXEC-10 — Thực thi Workflow từ mọi nguồn tạo](SRS_Detail.md#fr-exec-10)** — Áp dụng cùng quy tắc thực thi cho Workflow tạo thủ công và Workflow do LLM sinh.
 
@@ -131,7 +132,7 @@
 
 - **[FR-TOOL-01 — Đăng ký và tra cứu Tool](SRS_Detail.md#fr-tool-01)** — Đăng ký Tool bằng mã nguồn hoặc cấu hình và tra cứu danh mục Tool khả dụng.
 - **[FR-TOOL-02 — Định nghĩa Tool](SRS_Detail.md#fr-tool-02)** — Định nghĩa mã, mô tả, đặc tả đầu vào/đầu ra và hợp đồng thực thi của Tool.
-- **[FR-TOOL-03 — Tham chiếu Tool từ Tool Node](SRS_Detail.md#fr-tool-03)** — Cho phép Tool Node tham chiếu Tool đã đăng ký và cấu hình tham số từ giá trị cố định hoặc nguồn dữ liệu.
+- **[FR-TOOL-03 — Tham chiếu Tool từ Action Node](SRS_Detail.md#fr-tool-03)** — Cho phép Action Node tham chiếu Tool đã đăng ký và cấu hình tham số từ giá trị cố định hoặc nguồn dữ liệu.
 - **[FR-TOOL-04 — Kiểm tra trước khi gọi Tool](SRS_Detail.md#fr-tool-04)** — Kiểm tra tham chiếu, khả năng sử dụng và tham số trước khi gọi Tool.
 - **[FR-TOOL-05 — Cung cấp danh mục Tool cho LLM](SRS_Detail.md#fr-tool-05)** — Cung cấp cho LLM danh mục Tool được phép cùng mô tả và đặc tả tham số.
 - **[FR-TOOL-06 — Chặn mã tùy ý và Tool không được phép](SRS_Detail.md#fr-tool-06)** — Từ chối mã tùy ý và Tool chưa đăng ký hoặc không được phép.
@@ -160,6 +161,39 @@
 - **[FR-MON-05 — Ghi nhận Version của Run](SRS_Detail.md#fr-mon-05)** — Ghi nhận và hiển thị mã Version được sử dụng trong mỗi Run.
 - **[FR-MON-06 — Lưu và tra cứu lịch sử thực thi](SRS_Detail.md#fr-mon-06)** — Lưu và tra cứu lịch sử Run cùng các lượt thực thi Node sau khi Run kết thúc.
 
+<a id="phan-3-11"></a>
+
+## 3.11. Quản lý tài khoản (6 yêu cầu)
+
+- **[FR-ACC-01 — Đăng ký tài khoản](SRS_Detail.md#fr-acc-01)** — Tạo tài khoản với tên đăng nhập duy nhất và mật khẩu.
+- **[FR-ACC-02 — Đăng nhập](SRS_Detail.md#fr-acc-02)** — Xác thực và tạo phiên đăng nhập.
+- **[FR-ACC-03 — Đăng xuất](SRS_Detail.md#fr-acc-03)** — Vô hiệu hóa phiên hiện tại.
+- **[FR-ACC-04 — Xem thông tin tài khoản](SRS_Detail.md#fr-acc-04)** — Xem thông tin định danh của chính mình.
+- **[FR-ACC-05 — Đổi mật khẩu](SRS_Detail.md#fr-acc-05)** — Đổi mật khẩu sau khi xác minh mật khẩu hiện tại.
+- **[FR-ACC-06 — Kiểm soát quyền sở hữu](SRS_Detail.md#fr-acc-06)** — Giới hạn truy cập Workflow, Version và Run theo chủ sở hữu.
+
 ---
 
-**Quy tắc duy trì:** Khi thêm, sửa hoặc loại bỏ FR trong SRS_Detail.md, phải cập nhật SRS_List.md để danh sách luôn phản ánh đúng bản chi tiết.
+<a id="phan-4"></a>
+
+# 4. Quy tắc nghiệp vụ và Workflow (BR)
+
+Các quy tắc đầy đủ và liên kết FR nằm trong [SRS_Detail.md](SRS_Detail.md#section-2-3).
+
+- **[BR-01](SRS_Detail.md#br-01)** — Workflow thủ công và Workflow do LLM sinh dùng chung mô hình, quy tắc kiểm tra và thực thi.
+- **[BR-02](SRS_Detail.md#br-02)** — Node phải thuộc loại được hỗ trợ; Edge chỉ kết nối các Node hợp lệ trong cùng Workflow.
+- **[BR-03](SRS_Detail.md#br-03)** — Chỉ Version và Workflow Input hợp lệ mới được thực thi nghiệp vụ.
+- **[BR-05](SRS_Detail.md#br-05)** — Mỗi Run gắn với Version đã chọn và có Execution Context riêng; một Version có thể chạy nhiều lần với dữ liệu đầu vào khác nhau.
+- **[BR-06](SRS_Detail.md#br-06)** — Chỉ gọi Tool đã đăng ký và được phép; không thực thi mã tùy ý.
+- **[BR-07](SRS_Detail.md#br-07)** — Execution Status độc lập với Business Result; kết quả nghiệp vụ từ chối vẫn có thể là Completed, lỗi thực thi chưa xử lý phải là Failed.
+- **[BR-08](SRS_Detail.md#br-08)** — Các Node trong một Run thực thi tuần tự; không thực thi song song hoặc phân tán.
+- **[BR-09](SRS_Detail.md#br-09)** — Người dùng phải xem xét Workflow do LLM sinh và chủ động yêu cầu chạy; generation không tự thực thi nghiệp vụ.
+- **[BR-10](SRS_Detail.md#br-10)** — Version đã lưu là ảnh chụp bất biến; lưu chỉnh sửa hoặc khôi phục phải tạo Version mới, không ghi đè Version cũ.
+- **[BR-11](SRS_Detail.md#br-11)** — Khi xóa mềm Workflow, bảo toàn Version và lịch sử thực thi, hủy Run đã tiếp nhận còn Running và chặn chỉnh sửa hoặc Run mới.
+- **[BR-12](SRS_Detail.md#br-12)** — Tên đăng nhập duy nhất, mật khẩu được lưu bằng hàm băm có salt.
+- **[BR-13](SRS_Detail.md#br-13)** — Chức năng được bảo vệ yêu cầu phiên hợp lệ, phiên đã đăng xuất không được dùng lại.
+- **[BR-14](SRS_Detail.md#br-14)** — Chỉ chủ sở hữu được truy cập Workflow và Version, Run, lịch sử tương ứng.
+
+---
+
+**Quy tắc duy trì:** Khi thêm, sửa hoặc loại bỏ FR hoặc BR trong SRS_Detail.md, phải cập nhật SRS_List.md để danh sách luôn phản ánh đúng bản chi tiết.

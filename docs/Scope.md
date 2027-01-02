@@ -1,12 +1,17 @@
 # GENIE — PHẠM VI DỰ ÁN
 
 **Giai đoạn:** Phase 1 — Nền tảng Workflow  
-**Phiên bản:** 1.2  
+**Phiên bản:** 1.3\
 **Trạng thái:** Bản dự thảo — Chờ nhóm duyệt
 
 ## 1. Phạm vi dự án
 
 ### 1.1. Trong phạm vi
+
+**Quản lý tài khoản người dùng**
+
+- Đăng ký, đăng nhập, đăng xuất, xem tài khoản hiện tại và đổi mật khẩu.
+- Kiểm soát quyền sở hữu Workflow, Version và lịch sử thực thi theo tài khoản.
 
 **Phân tích SOP**
 
@@ -18,7 +23,7 @@
 
 - Tạo, xem, chỉnh sửa, lưu và xóa Workflow.
 - Sử dụng cấu trúc Workflow thống nhất cho Workflow tạo thủ công và Workflow do AI sinh.
-- Quản lý dữ liệu đầu vào, đầu ra và biến trong Workflow.
+- Sử dụng dữ liệu đầu vào khi chạy, trả kết quả từ Output Node và quản lý biến trong Workflow. Không khai báo schema đầu vào/đầu ra ở Workflow Definition.
 
 **Quản lý phiên bản Workflow**
 
@@ -30,7 +35,7 @@
 
 - Xây dựng hệ thống Node có cấu trúc và giao diện chung.
 - Cung cấp danh mục Node phục vụ việc xây dựng Workflow thủ công và sinh Workflow bằng AI.
-- Hỗ trợ 6 loại Node: Trigger / Start, Output, Conditional / Control, Loop, Tool / Action và Transformation / Mapping.
+- Hỗ trợ 6 loại Node: Trigger, Output, Control, Loop, Action và Transform.
 
 **Hệ thống Edge**
 
@@ -86,7 +91,7 @@
 - Hệ thống đa tác nhân (Multi-Agent) và tác nhân tự chủ nâng cao.
 - Tự động sửa lỗi hoặc tối ưu hóa Workflow bằng AI.
 - Huấn luyện hoặc tinh chỉnh mô hình ngôn ngữ lớn.
-- Cộng tác thời gian thực và các chức năng quản lý doanh nghiệp nâng cao.
+- Cộng tác thời gian thực và các chức năng quản lý doanh nghiệp nâng cao, bao gồm RBAC và chia sẻ Workflow giữa tài khoản.
 - Triển khai và vận hành ở quy mô production.
 - Đánh giá thực nghiệm toàn diện với các nền tảng cạnh tranh.
 - Tải lên, đọc hoặc phân tích tệp tài liệu SOP bằng bộ xử lý tài liệu riêng.
@@ -108,6 +113,8 @@
 - **Hướng dẫn thiết lập và triển khai:** Hướng dẫn chuẩn bị môi trường và chạy hệ thống.
 
 ### 2.2. Sản phẩm phần mềm
+
+- Chức năng quản lý tài khoản và kiểm soát quyền sở hữu Workflow.
 
 - Trình soạn thảo Workflow trực quan.
 - Chức năng quản lý Workflow và phiên bản.

@@ -1,9 +1,10 @@
 # GENIE — ĐẶC TẢ WORKFLOW VÀ NODE
 
 **Giai đoạn:** Phase 1 — Nền tảng Workflow  
-**Phiên bản tài liệu:** 0.3  
+**Phiên bản tài liệu:** 0.4\
 **Trạng thái:** Bản dự thảo — Chờ nhóm rà soát  
-**Tài liệu cơ sở:** [Scope v1.2](../Scope.md), [SRS chi tiết v0.6](../SRS_Detail.md), nhánh `docs/project-docs`  
+**Tài liệu cơ sở:** [Scope v1.3](../Scope.md), [SRS chi tiết v0.10](../SRS_Detail.md), nhánh `docs/project-docs`
+
 **Vai trò:** Hợp đồng kỹ thuật dùng chung cho Trình soạn thảo, Bộ kiểm tra tính hợp lệ, Execution Engine, thành phần sinh Workflow bằng LLM và hệ thống kiểm thử.
 
 ---
@@ -29,12 +30,12 @@ Các mã FR, AC, DR, NFR và OI được giữ nguyên nhằm bảo đảm khả
 
 Phase 1 hỗ trợ đúng sáu loại Node:
 
-- `start`: bắt đầu Workflow.
+- `trigger`: bắt đầu Workflow.
 - `output`: trả kết quả và kết thúc Workflow.
-- `conditional`: đánh giá điều kiện và chọn nhánh thực thi.
+- `control`: đánh giá điều kiện và chọn nhánh thực thi.
 - `loop`: lặp tuần tự qua một danh sách phần tử.
-- `tool`: gọi Tool đã được đăng ký.
-- `transformation`: chuyển đổi, ánh xạ dữ liệu và tùy chọn cập nhật một biến.
+- `action`: gọi Tool đã được đăng ký.
+- `transform`: chuyển đổi, ánh xạ dữ liệu và tùy chọn cập nhật một biến.
 
 Không bổ sung loại Node độc lập cho Extract Value, Error Handling, Merge, LLM hoặc Code.
 
@@ -59,10 +60,11 @@ Các trường trong bảng và hợp đồng bên dưới là bắt buộc, tr�
 | `schemaVersion` | Chuỗi có giá trị `"1.0"`. Đây là phiên bản của định dạng dữ liệu, không phải phiên bản Workflow. |
 | `name` | Chuỗi không được rỗng. |
 | `description` | Chuỗi, tùy chọn; chỉ dùng để mô tả Workflow. |
-| `inputSchema`, `outputSchema` | TypeSpec có kiểu gốc là `object`, không cho phép `null`; lần lượt mô tả dữ liệu đầu vào của Workflow và kết quả nghiệp vụ (Business Result). |
 | `variables` | Map ánh xạ tên biến sang VariableSpec; có thể là `{}`. |
 | `nodes` | Mảng Node (`Node[]`); mỗi Node phải có ID duy nhất. |
 | `edges` | Mảng ControlEdge (`ControlEdge[]`); mỗi Edge phải có ID duy nhất. Data Binding được khai báo trong cấu hình Node, không lưu trong mảng này. |
+
+Mỗi Workflow gắn với tài khoản tạo ra nó. Chỉ chủ sở hữu được truy cập Workflow, Version, Run và lịch sử tương ứng theo BR-14 và FR-ACC-06. Phiên đăng nhập và tài khoản thuộc hợp đồng dữ liệu hệ thống.
 
 Các thông tin `workflowId`, `versionId`, `runId`, trạng thái xóa, thời điểm tạo và lịch sử quản lý thuộc metadata của hệ thống; không nằm trong Workflow Definition.
 
@@ -72,9 +74,9 @@ Các thông tin `workflowId`, `versionId`, `runId`, trạng thái xóa, thời �
 - **Tạo Version:** Tạo một ảnh chụp bất biến (immutable snapshot) của toàn bộ Workflow Definition, bao gồm cả thông tin bố cục. Version chưa hợp lệ vẫn có thể được lưu, nhưng không được phép thực thi.
 - **Khôi phục Version (Restore):** Tạo một Version mới từ ảnh chụp của Version được chọn, đồng thời cập nhật Draft. Không ghi đè Version cũ.
 - **Thực thi (Run):** Yêu cầu thực thi phải chỉ định `workflowId`, `versionId` và dữ liệu đầu vào. Không nhận trực tiếp một graph tùy ý. Hệ thống phải thực hiện kiểm tra trước khi chạy (preflight) theo §8.2. Nếu sai quyền sở hữu, Workflow đã bị xóa mềm, Definition không hợp lệ, Tool không khả dụng hoặc dữ liệu đầu vào không hợp lệ thì phải từ chối trước khi thực hiện tác vụ nghiệp vụ; trường hợp này không tạo một business run.
-- Run đã được tiếp nhận phải tiếp tục sử dụng snapshot và Execution Context của chính nó, kể cả khi Draft được sửa, Version được khôi phục hoặc Workflow bị xóa sau đó. Việc tham chiếu cùng một Tool không bảo đảm kết quả từ hệ thống bên ngoài luôn giống nhau. Không tự động thay Tool được tham chiếu.
+- Run đã được tiếp nhận sử dụng snapshot và Execution Context của chính nó khi Draft được sửa hoặc Version được khôi phục. Khi Workflow bị xóa mềm, Run còn Running phải bị hủy và chuyển sang Cancelled. Run đã kết thúc giữ nguyên trạng thái. Version và lịch sử vẫn được bảo toàn. Việc tham chiếu cùng một Tool không bảo đảm kết quả từ hệ thống bên ngoài luôn giống nhau. Không tự động thay Tool được tham chiếu.
 
-**Truy vết:** BR-01/03/05/10, FR-WM-01–07, FR-VER-01–06, FR-EXEC-01/02/04, DR-01/02, AC-VER-01–05.
+**Truy vết:** BR-01/03/05/10/11, FR-WM-01–07, FR-VER-01–06, FR-EXEC-01/02/04, DR-01/02, [AC-VER-01 — Lưu các ảnh chụp Version](../SRS_Detail.md#ac-ver-01), [AC-VER-02 — Khôi phục Version thành bản mới](../SRS_Detail.md#ac-ver-02), [AC-VER-03 — Chạy đúng Version được chọn](../SRS_Detail.md#ac-ver-03), [AC-VER-04 — Từ chối Version sai liên kết](../SRS_Detail.md#ac-ver-04), [AC-VER-05 — Bảo toàn Run khi chỉnh sửa](../SRS_Detail.md#ac-ver-05).
 
 ---
 
@@ -162,7 +164,7 @@ Các quy tắc:
 - Nếu bỏ qua `initialValue`, biến bắt đầu ở trạng thái Missing; trạng thái này khác với việc khởi tạo biến bằng `null`.
 - Mỗi Run khởi tạo một bản sao độc lập của các biến. Phạm vi tồn tại của biến là toàn bộ Run; không có biến cục bộ riêng cho từng Loop.
 - Các lượt thực thi tiếp theo đọc giá trị hiện tại của biến.
-- Chỉ Node `transformation` được phép ghi vào biến đã khai báo.
+- Chỉ Node `transform` được phép ghi vào biến đã khai báo.
 - `loopItem` và `loopIndex` thuộc Loop frame, không phải Workflow variable.
 - Expression phải được phân giải và kiểm tra kiểu trước khi commit. Nếu có lỗi thì không ghi biến.
 - Output đã lưu là bất biến và không được chia sẻ tham chiếu có thể thay đổi (mutable reference) với biến.
@@ -276,7 +278,7 @@ Các quy tắc bổ sung:
 - Các xử lý phức tạp hơn phải được thực hiện thông qua Registered Tool.
 - Việc bổ sung toán tử phải được rà soát và đồng bộ trong catalog, validator, engine và thành phần sinh Workflow bằng LLM.
 
-**Truy vết:** BR-04/05/06, FR-WM-06, FR-NODE-05/08/10/12, FR-EDGE-04, FR-EXEC-03/04, DR-06, AC-NODE-04/05/12/13/14, AC-EDGE-05/06; OI-08.
+**Truy vết:** BR-05/06, FR-NODE-05/08/10/12, FR-EDGE-04, FR-EXEC-03/04, DR-06, [AC-NODE-04 — Chọn nhánh điều kiện](../SRS_Detail.md#ac-node-04), [AC-NODE-05 — Đọc dữ liệu qua binding](../SRS_Detail.md#ac-node-05), [AC-NODE-12 — Kết hợp điều kiện AND](../SRS_Detail.md#ac-node-12), [AC-NODE-13 — Tích lũy biến trong Loop](../SRS_Detail.md#ac-node-13), [AC-NODE-14 — Gán biến bằng Transform](../SRS_Detail.md#ac-node-14), [AC-EDGE-05 — Đọc nhiều nguồn dữ liệu](../SRS_Detail.md#ac-edge-05), [AC-EDGE-06 — Xử lý output chưa khả dụng](../SRS_Detail.md#ac-edge-06); OI-08.
 
 ---
 
@@ -287,7 +289,7 @@ Các quy tắc bổ sung:
 | Trường | Kiểu dữ liệu / quy tắc |
 |---|---|
 | `id` | Chuỗi duy nhất và ổn định trong quá trình chỉnh sửa. |
-| `type` | Một trong sáu giá trị `start`, `output`, `conditional`, `loop`, `tool`, `transformation`. |
+| `type` | Một trong sáu giá trị `trigger`, `output`, `control`, `loop`, `action`, `transform`. |
 | `label` | Chuỗi tùy chọn, chỉ phục vụ hiển thị; không được dùng làm tham chiếu. |
 | `scope` | Chuỗi tùy chọn. Nếu bỏ qua thì Node thuộc phạm vi root; nếu có thì giá trị phải là ID của Loop sở hữu body. Không chấp nhận `null` hoặc chuỗi rỗng. |
 | `config` | Object cấu hình theo loại Node (§5). |
@@ -307,7 +309,7 @@ Ví dụ:
 ```json
 {
   "id": "e1",
-  "source": "start",
+  "source": "trigger",
   "sourcePort": "next",
   "target": "getCustomer",
   "targetPort": "in"
@@ -327,19 +329,19 @@ Các quy tắc:
 
 | Loại Node | Kết nối đi vào | Kết nối đi ra |
 |---|---|---|
-| `start` | 0 | `next`: đúng 1 |
+| `trigger` | 0 | `next`: đúng 1 |
 | `output` | `in`: ít nhất 1 | 0 |
-| `conditional` | `in`: ít nhất 1 | `true`: đúng 1, `false`: đúng 1, `error`: 0 hoặc 1 |
+| `control` | `in`: ít nhất 1 | `true`: đúng 1, `false`: đúng 1, `error`: 0 hoặc 1 |
 | `loop` | `in`: ít nhất 1, `return`: ít nhất 1 | `body`: đúng 1, `done`: đúng 1, `error`: 0 hoặc 1 |
-| `tool` | `in`: ít nhất 1 | `next`: đúng 1, `error`: 0 hoặc 1 |
-| `transformation` | `in`: ít nhất 1 | `next`: đúng 1, `error`: 0 hoặc 1 |
+| `action` | `in`: ít nhất 1 | `next`: đúng 1, `error`: 0 hoặc 1 |
+| `transform` | `in`: ít nhất 1 | `next`: đúng 1, `error`: 0 hoặc 1 |
 
 Các quy tắc bổ sung:
 
 - Các giới hạn số lượng kết nối được áp dụng khi kiểm tra Workflow có đủ điều kiện thực thi hay không. Draft vẫn được phép lưu khi còn thiếu Edge.
-- `start` và `loop` chỉ được đặt ở phạm vi root.
-- Dữ liệu đầu vào của Start phải được kiểm tra trước khi Run bắt đầu.
-- Start và Output không có port lỗi.
+- `trigger` và `loop` chỉ được đặt ở phạm vi root.
+- Dữ liệu đầu vào của Trigger phải được kiểm tra trước khi Run bắt đầu.
+- Trigger và Output không có port lỗi.
 - **Quy tắc hội tụ:** Khi một token đi vào port `in` từ nhánh đã được chọn, Node đích được phép thực thi ngay. Node không phải chờ các nhánh khác đi vào cùng điểm hội tụ.
 - Không có cơ chế chờ hội tụ (merge barrier).
 - Node ở phạm vi root được thực thi tối đa một lần trong mỗi Run; Node trong body được thực thi tối đa một lần trong mỗi iteration.
@@ -364,13 +366,13 @@ Các quy tắc bổ sung:
 - Từ body quay về root chỉ được thực hiện thông qua port `return` của Loop sở hữu body đó.
 - Không cho phép nối chéo giữa hai Loop body.
 - Nếu loại bỏ các Edge đi vào port `return`, mỗi phạm vi phải tạo thành một đồ thị có hướng không chu trình (DAG).
-- Mọi Node thuộc root hoặc body phải có thể được tiếp cận từ Start hoặc điểm bắt đầu body tương ứng.
+- Mọi Node thuộc root hoặc body phải có thể được tiếp cận từ Trigger hoặc điểm bắt đầu body tương ứng.
 - Mọi đường đi trong root phải kết thúc tại Output, xét cả các đường `done`/`error` của Loop.
 - Mọi đường đi trong body phải kết thúc tại `return` hoặc Output; trong đó phải tồn tại ít nhất một đường đi đến `return`.
 - `return` kết thúc iteration hiện tại và yêu cầu Loop chuyển sang iteration tiếp theo. Nó không tạo một lần thực thi Loop mới.
 - Nếu Output được thực thi bên trong body, toàn bộ Run kết thúc sớm; những iteration còn lại không được thực thi.
-- Conditional chỉ phát token qua `true` hoặc `false`.
-- Tool và Transformation chỉ phát token qua `next` hoặc `error`.
+- Control chỉ phát token qua `true` hoặc `false`.
+- Action và Transform chỉ phát token qua `next` hoặc `error`.
 - Khi có lỗi, Node không được phát token qua port thành công.
 - Không hỗ trợ nhiều token thực thi song song.
 - Trong body, Error Edge chỉ được nối đến Node cùng phạm vi hoặc port `return` của Loop sở hữu body. Không được nhảy tùy ý từ body ra root.
@@ -379,14 +381,14 @@ Các quy tắc bổ sung:
 Ví dụ luồng:
 
 ```text
-Start → Loop ──done──→ Output
+Trigger → Loop ──done──→ Output
           │ body
           ▼
-       Transformation ──next → return──→ Loop
+       Transform ──next → return──→ Loop
           └──error (optional)──→ Output trong body
 ```
 
-**Truy vết:** BR-02/04/08, FR-NODE-01–08/10–12, FR-EDGE-01–06, FR-VAL-02/04/05, FR-UI-01–04, DR-03–05, AC-EDGE-01–06; OI-07/14.
+**Truy vết:** BR-02/08, FR-NODE-01–08/10–12, FR-EDGE-01–06, FR-VAL-02/04/05, FR-UI-01–04, DR-03–05, [AC-EDGE-01 — Lưu kết nối hợp lệ](../SRS_Detail.md#ac-edge-01), [AC-EDGE-02 — Từ chối kết nối không hợp lệ](../SRS_Detail.md#ac-edge-02), [AC-EDGE-03 — Xóa Node có tham chiếu](../SRS_Detail.md#ac-edge-03), [AC-EDGE-04 — Binding không kích hoạt nhánh](../SRS_Detail.md#ac-edge-04), [AC-EDGE-05 — Đọc nhiều nguồn dữ liệu](../SRS_Detail.md#ac-edge-05), [AC-EDGE-06 — Xử lý output chưa khả dụng](../SRS_Detail.md#ac-edge-06); OI-07/14.
 
 ---
 
@@ -394,12 +396,12 @@ Start → Loop ──done──→ Output
 
 Các trường cấu hình được quy định bên dưới. Port được xác định theo §4.2. Quy tắc xử lý lỗi và trạng thái thực thi được xác định tại §7.
 
-### 5.1. Start (`start`) — FR-NODE-06
+### 5.1. Trigger (`trigger`) — FR-NODE-06
 
 - Cấu hình: `{}`.
-- Mỗi Workflow phải có đúng một Start thuộc phạm vi root.
+- Mỗi Workflow phải có đúng một Trigger thuộc phạm vi root.
 - Run được khởi tạo thủ công (Manual Trigger) với Version và dữ liệu đầu vào hợp lệ.
-- Output của Start là bản sao dữ liệu đầu vào Workflow; Start phát port `next` đúng một lần.
+- Output của Trigger là bản sao dữ liệu đầu vào Workflow; Trigger phát port `next` đúng một lần.
 - `ref` đến nguồn `input` đọc cùng nội dung dữ liệu đầu vào này.
 - Không tự động kích hoạt Workflow khi mở, lưu, kiểm tra tính hợp lệ hoặc sinh Workflow.
 - Không hỗ trợ lịch chạy (schedule) hoặc webhook trong hợp đồng này.
@@ -407,14 +409,13 @@ Các trường cấu hình được quy định bên dưới. Port được xác
 ### 5.2. Output (`output`) — FR-NODE-07
 
 - Cấu hình: `value: Expression`.
-- Kết quả của expression phải là object phù hợp với `outputSchema`.
-- Tất cả Output Node trong cùng Workflow sử dụng chung một `outputSchema`.
+- Kết quả của expression phải là object. Workflow không khai báo schema đầu ra chung.
 - Khi expression được phân giải và kiểm tra thành công, giá trị thu được trở thành kết quả nghiệp vụ (Business Result), Run chuyển sang `Completed` và không phát token tiếp theo.
 - Nếu binding hoặc kiểu dữ liệu không hợp lệ, Run phải chuyển sang `Failed`; không được tạo kết quả giả.
 - Một Workflow có thể có nhiều Output Node, nhưng mỗi Run chỉ được kết thúc một lần.
 - Output nằm trong Loop body cũng kết thúc toàn bộ Run.
 
-### 5.3. Conditional (`conditional`) — FR-NODE-08
+### 5.3. Control (`control`) — FR-NODE-08
 
 - Cấu hình: `condition: Expression`.
 - Kết quả của expression phải là Boolean.
@@ -430,7 +431,7 @@ Các trường cấu hình được quy định bên dưới. Port được xác
 - Khi token đi vào port `in`, Loop phân giải expression và tạo snapshot của collection đúng một lần. Nếu có lỗi, Loop đi qua port `error` nếu có; nếu không, Run chuyển sang `Failed`. Body không được thực thi khi collection không hợp lệ.
 - Loop thực hiện For Each tuần tự theo chỉ số từ `0` đến `length - 1`.
 - Mỗi iteration cung cấp `loopItem` và `loopIndex` ở chế độ chỉ đọc (read-only).
-- Transformation có thể cập nhật biến tích lũy trong quá trình lặp. Execution Record của các Node trong body được lưu riêng theo từng iteration.
+- Transform có thể cập nhật biến tích lũy trong quá trình lặp. Execution Record của các Node trong body được lưu riêng theo từng iteration.
 - Khi token đi vào `return`, Loop ghi nhận một iteration đã hoàn tất.
 - Nếu vẫn còn phần tử, Loop chuyển token sang `body` để thực hiện iteration tiếp theo.
 - Khi đã xử lý hết phần tử, Loop đóng frame, tạo output `{"iterationsCompleted": n}` và phát port `done` đúng một lần.
@@ -442,7 +443,7 @@ Các trường cấu hình được quy định bên dưới. Port được xác
 - Execution Record của Loop ở phạm vi root giữ trạng thái `Running` trong khi body thực thi.
 - Khi Run kết thúc sớm hoặc xảy ra lỗi, frame được đóng theo §7.3. Không phát `done` và không tạo output thành công giả.
 
-### 5.5. Tool (`tool`) — FR-NODE-11
+### 5.5. Action (`action`) — FR-NODE-11
 
 - Cấu hình gồm `toolId: string` và `arguments: Expression`.
 - Kết quả của `arguments` phải là object phù hợp với input schema của Tool.
@@ -450,26 +451,26 @@ Các trường cấu hình được quy định bên dưới. Port được xác
 - Quá trình kiểm tra tính hợp lệ của Workflow không được gọi Tool.
 - Khi Tool thực thi thành công và output phù hợp với output schema, output của Node bằng giá trị trả về của Tool và Node phát port `next`.
 - Nếu handler trả lỗi, phát sinh exception, timeout hoặc trả output không hợp lệ, Node phải đi qua port `error` nếu có; nếu không, Run chuyển sang `Failed`.
-- Kết quả nghiệp vụ như `{"approved": false}` vẫn có thể là một lần gọi Tool thành công. Conditional chịu trách nhiệm xử lý kết quả nghiệp vụ; Engine không tự xem kết quả này là lỗi kỹ thuật.
+- Kết quả nghiệp vụ như `{"approved": false}` vẫn có thể là một lần gọi Tool thành công. Control chịu trách nhiệm xử lý kết quả nghiệp vụ; Engine không tự xem kết quả này là lỗi kỹ thuật.
 - Mỗi Node chỉ được gọi Tool tối đa một lần trong một lượt thực thi.
 - Không tự động retry.
 
-### 5.6. Transformation (`transformation`) — FR-NODE-12
+### 5.6. Transform (`transform`) — FR-NODE-12
 
 - Cấu hình gồm `value: Expression` và trường `assignTo: string` tùy chọn.
 - `value` trả về một giá trị JSON; có thể dùng để trích xuất, chuyển đổi kiểu, ánh xạ dữ liệu hoặc tính toán.
 - Nếu có `assignTo`, giá trị phải là tên một biến đã khai báo.
 - Khi gán biến, Engine phải kiểm tra giá trị phù hợp với schema của biến trước khi ghi hoặc ghi đè.
-- Mỗi Transformation chỉ được gán tối đa một biến trong một lượt thực thi. Nếu cần cập nhật nhiều biến, phải nối tiếp nhiều Transformation Node.
-- Nếu không có `assignTo`, Transformation chỉ tạo output và không thay đổi biến.
+- Mỗi Transform chỉ được gán tối đa một biến trong một lượt thực thi. Nếu cần cập nhật nhiều biến, phải nối tiếp nhiều Transform Node.
+- Nếu không có `assignTo`, Transform chỉ tạo output và không thay đổi biến.
 - Không tự động gán biến dựa trên `label` hoặc ID của Node.
-- Output của Transformation luôn là kết quả expression, kể cả khi Node có thực hiện gán biến.
+- Output của Transform luôn là kết quả expression, kể cả khi Node có thực hiện gán biến.
 - Output và thay đổi biến phải được commit nhất quán.
 - Nếu phân giải expression hoặc kiểm tra kiểu thất bại, không được ghi nhận thay đổi thành công. Node đi qua Error Edge nếu hợp lệ; nếu không, Run chuyển sang `Failed`.
 - Không sửa đổi input hoặc output đã được lưu trước đó.
 - Khi thành công, Node phát port `next`.
 
-**Truy vết:** FR-NODE-03/04/06/07/08/10/11/12, FR-EXEC-03/05/07, AC-NODE-02–14. FR-NODE-09/13 đã được loại bỏ (Retired).
+**Truy vết:** FR-NODE-03/04/06/07/08/10/11/12, FR-EXEC-03/05/07, [AC-NODE-02 — Cung cấp Workflow Input](../SRS_Detail.md#ac-node-02), [AC-NODE-03 — Trả kết quả tại Output](../SRS_Detail.md#ac-node-03), [AC-NODE-04 — Chọn nhánh điều kiện](../SRS_Detail.md#ac-node-04), [AC-NODE-05 — Đọc dữ liệu qua binding](../SRS_Detail.md#ac-node-05), [AC-NODE-06 — Lặp theo collection](../SRS_Detail.md#ac-node-06), [AC-NODE-07 — Gọi Tool với tham số](../SRS_Detail.md#ac-node-07), [AC-NODE-08 — Ánh xạ trường dữ liệu](../SRS_Detail.md#ac-node-08), [AC-NODE-09 — Định tuyến lỗi Tool](../SRS_Detail.md#ac-node-09), [AC-NODE-10 — Kiểm tra đầu vào Node](../SRS_Detail.md#ac-node-10), [AC-NODE-11 — Chọn một Output theo nhánh](../SRS_Detail.md#ac-node-11), [AC-NODE-12 — Kết hợp điều kiện AND](../SRS_Detail.md#ac-node-12), [AC-NODE-13 — Tích lũy biến trong Loop](../SRS_Detail.md#ac-node-13), [AC-NODE-14 — Gán biến bằng Transform](../SRS_Detail.md#ac-node-14).
 
 ---
 
@@ -507,7 +508,7 @@ Các quy tắc:
 - Registry được khai báo thông qua mã nguồn hoặc cấu hình. Mỗi ID duy nhất ánh xạ đến một implementation được phép và trạng thái khả dụng tương ứng.
 - Catalog chỉ công bố những Tool được phép sử dụng và đang khả dụng.
 - Không đưa thông tin xác thực (credential), mã triển khai (implementation) hoặc endpoint nội bộ vào Workflow Definition hay catalog gửi cho LLM.
-- Tool Definition độc lập với Tool Node. Nhiều Node hoặc nhiều Workflow có thể dùng chung một Tool Definition, nhưng mỗi Node có arguments riêng.
+- Tool Definition độc lập với Action Node. Nhiều Node hoặc nhiều Workflow có thể dùng chung một Tool Definition, nhưng mỗi Node có arguments riêng.
 - Tool giả lập (mock) phải tuân theo cùng hợp đồng và vòng đời như Tool thực.
 - Không thay đổi hợp đồng hoặc ý nghĩa không tương thích của Tool dưới cùng một ID. Nếu có thay đổi không tương thích, phải sử dụng ID khác.
 - Không có cơ chế quản lý phiên bản Tool riêng trong phạm vi hiện tại.
@@ -548,7 +549,7 @@ Các quy tắc:
 - Workflow không được phép cung cấp handler, URL để tải mã tùy ý hoặc mã nguồn có thể thực thi.
 - Các chi tiết về adapter, Dependency Injection (DI), I/O, credential và cancellation thuộc SDD. Hợp đồng tại đây quy định logic trao đổi, không bắt buộc một định dạng truyền tải cụ thể.
 
-**Truy vết:** FR-TOOL-01–06, FR-NODE-11, FR-EXEC-09, AC-TOOL-01–05, BR-06, DR-07, NFR-03/04; OI-12.
+**Truy vết:** FR-TOOL-01–06, FR-NODE-11, FR-EXEC-09, [AC-TOOL-01 — Danh mục Tool đã đăng ký](../SRS_Detail.md#ac-tool-01), [AC-TOOL-02 — Gọi Tool với tham số hợp lệ](../SRS_Detail.md#ac-tool-02), [AC-TOOL-03 — Thông báo lỗi Tool](../SRS_Detail.md#ac-tool-03), [AC-TOOL-04 — Cô lập cấu hình khi dùng Tool](../SRS_Detail.md#ac-tool-04), [AC-TOOL-05 — Thực thi Tool giả lập](../SRS_Detail.md#ac-tool-05), BR-06, DR-07, NFR-03/04; OI-12.
 
 ---
 
@@ -577,7 +578,7 @@ Các quy tắc:
 ### 7.2. Trình tự thực thi
 
 1. Thực hiện preflight theo §8.2. Nếu thất bại, từ chối Run trước khi thực hiện tác vụ nghiệp vụ.
-2. Gắn cố định Version được chọn (pin version), tạo Run ở trạng thái `Running` và khởi tạo Execution Context mới. Sau đó cấp một token tại Start.
+2. Gắn cố định Version được chọn (pin version), tạo Run ở trạng thái `Running` và khởi tạo Execution Context mới. Sau đó cấp một token tại Trigger.
 3. Với mỗi lượt thực thi Node:
    - Kiểm tra giới hạn thực thi.
    - Tạo Execution Record.
@@ -588,7 +589,7 @@ Các quy tắc:
    - Chọn đúng một port tiếp theo.
    - Nếu xảy ra lỗi, xử lý theo §7.4.
 4. Loop điều phối `body`, `return` và `done` theo §5.4. Tại một thời điểm chỉ có một token và tối đa một tác vụ nghiệp vụ được thực hiện.
-5. Khi Output hợp lệ được tạo, Run chuyển sang `Completed`. Nếu có lỗi chưa được xử lý hoặc lỗi nghiêm trọng, Run chuyển sang `Failed`. Token phải dừng khi Run đạt trạng thái kết thúc. Lịch sử thực thi được lưu cùng Version và Execution Record tương ứng; không tái sử dụng Execution Context cho Run khác.
+5. Khi Output hợp lệ được tạo, Run chuyển sang `Completed`. Nếu có lỗi chưa được xử lý hoặc lỗi nghiêm trọng, Run chuyển sang `Failed`. Nếu Workflow bị xóa mềm khi Run còn Running, chuyển sang `Cancelled`, dừng token và bỏ qua kết quả thành công trả về muộn. Token phải dừng khi Run đạt trạng thái kết thúc. Lịch sử thực thi được lưu cùng Version và Execution Record tương ứng; không tái sử dụng Execution Context cho Run khác.
 
 Không suy ra thứ tự thực thi từ thứ tự phần tử trong mảng `nodes`/`edges`, vị trí hiển thị hoặc quan hệ phụ thuộc dữ liệu. Workflow tạo thủ công và Workflow do LLM sinh phải sử dụng cùng một luồng kiểm tra và thực thi.
 
@@ -596,7 +597,7 @@ Không suy ra thứ tự thực thi từ thứ tự phần tử trong mảng `no
 
 | Đối tượng | Trạng thái / ý nghĩa |
 |---|---|
-| Run | `Running`, `Completed` (đã tạo Business Result phù hợp schema), `Failed` (không tạo được Business Result hoàn chỉnh). |
+| Run | `Running`, `Completed` (đã tạo Business Result dạng object), `Failed` (không tạo được Business Result hoàn chỉnh), `Cancelled` (Run bị hủy do xóa mềm Workflow). |
 | Node Execution | `Running`, `Completed`, `Failed`. Loop có thêm `EndedEarly` khi Output trong body kết thúc Run hợp lệ trước khi Loop hoàn tất. |
 | Node chưa được thực thi | Không tạo Execution Record giả. Trình soạn thảo suy ra trạng thái `Not executed` từ Workflow Definition và Execution Record theo từng iteration. |
 
@@ -607,7 +608,7 @@ Các quy tắc:
 - Nếu Output trong body kết thúc Run hợp lệ, Loop chuyển sang `EndedEarly`.
 - Hai trường hợp `Failed` và `EndedEarly` không tạo Loop success output.
 - Khi Run đã kết thúc, không được để lại Execution Record ở trạng thái `Running`.
-- Node đang chờ Tool nhưng bị dừng phải chuyển sang `Failed`.
+- Khi hủy Run do xóa Workflow, yêu cầu dừng Tool đang chờ nếu Tool hỗ trợ. Không commit kết quả đến muộn. Node Execution đang Running chuyển sang Failed với nguyên nhân hủy để không còn bản ghi Running. Việc hủy không bảo đảm hoàn tác tác động bên ngoài.
 - `sequence` thể hiện thứ tự bắt đầu lượt thực thi. Loop ở trạng thái `Running` trong khi body chạy không có nghĩa là hệ thống đang thực thi song song.
 - Lịch sử phải phân biệt lỗi kỹ thuật, lỗi đã được định tuyến/xử lý và trường hợp nghiệp vụ từ chối.
 - Không lưu hoặc hiển thị secrets/API keys trong history, log, error hoặc catalog.
@@ -684,10 +685,10 @@ Nếu được phép, mã lỗi từ Tool có thể được giữ trong metadat
 - Số iteration được tính theo số lượt đã bắt đầu trên từng Loop trong một Run. Hệ thống kiểm tra giới hạn trước khi bắt đầu lượt tiếp theo.
 - Collection rỗng không tiêu thụ iteration.
 - Nếu vẫn còn phần tử nhưng đã đạt giới hạn, Run chuyển sang `Failed` trước khi bắt đầu iteration vượt giới hạn.
-- Khi xảy ra lỗi nghiêm trọng, không được tạo token hoặc gọi Tool mới; không commit kết quả thành công trả về muộn.
+- Khi Run bị hủy do xóa Workflow hoặc xảy ra lỗi nghiêm trọng, không được tạo token hoặc gọi Tool mới; không commit kết quả thành công trả về muộn.
 - Không bảo đảm có thể rollback các tác động phụ đã xảy ra ở hệ thống bên ngoài.
 
-**Truy vết:** BR-03/05/07/08/09, FR-EXEC-01–10, FR-MON-01–06, DR-06/08/09, NFR-02/04/05/08, AC-EXEC-01–10, AC-MON-01–06; OI-07/09/13.
+**Truy vết:** BR-03/05/07/08/09/11, FR-EXEC-01–10, FR-MON-01–06, DR-06/08/09, NFR-02/04/05/08, [AC-EXEC-01 — Chạy Trigger Action Output](../SRS_Detail.md#ac-exec-01), [AC-EXEC-02 — Thực thi nhánh được chọn](../SRS_Detail.md#ac-exec-02), [AC-EXEC-03 — Thực thi Loop](../SRS_Detail.md#ac-exec-03), [AC-EXEC-04 — Cô lập dữ liệu giữa các Run](../SRS_Detail.md#ac-exec-04), [AC-EXEC-05 — Dừng khi lỗi không được xử lý](../SRS_Detail.md#ac-exec-05), [AC-EXEC-06 — Áp dụng giới hạn thực thi](../SRS_Detail.md#ac-exec-06), [AC-EXEC-07 — Thực thi đúng Version](../SRS_Detail.md#ac-exec-07), [AC-EXEC-08 — Phân biệt kết quả và lỗi](../SRS_Detail.md#ac-exec-08), [AC-EXEC-09 — Xử lý kết quả nghiệp vụ](../SRS_Detail.md#ac-exec-09), [AC-EXEC-10 — Chuyển sang nhánh lỗi](../SRS_Detail.md#ac-exec-10), [AC-EXEC-18 — Hủy Run khi xóa Workflow](../SRS_Detail.md#ac-exec-18), [AC-MON-01 — Hiển thị Run thành công](../SRS_Detail.md#ac-mon-01), [AC-MON-02 — Theo dõi nhánh và Loop](../SRS_Detail.md#ac-mon-02), [AC-MON-03 — Hiển thị lỗi Node](../SRS_Detail.md#ac-mon-03), [AC-MON-04 — Tra cứu Version của Run cũ](../SRS_Detail.md#ac-mon-04), [AC-MON-05 — Theo dõi từng lượt gọi Tool](../SRS_Detail.md#ac-mon-05), [AC-MON-06 — Hiển thị kết quả từ chối](../SRS_Detail.md#ac-mon-06), [AC-MON-07 — Tra cứu trạng thái Run](../SRS_Detail.md#ac-mon-07), [AC-MON-08 — Bảo vệ dữ liệu hiển thị](../SRS_Detail.md#ac-mon-08), [AC-MON-09 — Tách trạng thái và kết quả](../SRS_Detail.md#ac-mon-09), [AC-MON-10 — Tra cứu lịch sử sau xóa mềm](../SRS_Detail.md#ac-mon-10); OI-07/09/13.
 
 ---
 
@@ -702,13 +703,13 @@ Draft và Version vẫn có thể được lưu dù validation thất bại, nh�
 | ID | Nội dung kiểm tra | Truy vết SRS |
 |---|---|---|
 | V-01 | `schemaVersion`, cấu trúc JSON, trường bắt buộc, discriminator, kiểu dữ liệu trường, ID/khóa; không chấp nhận khóa trùng hoặc trường thực thi nằm ngoài hợp đồng. | FR-VAL-02/03 |
-| V-02 | Chỉ sử dụng sáu loại Node; ID Node/Edge duy nhất; có đúng một Start ở root và ít nhất một Output. | FR-VAL-02 |
+| V-02 | Chỉ sử dụng sáu loại Node; ID Node/Edge duy nhất; có đúng một Trigger ở root và ít nhất một Output. | FR-VAL-02 |
 | V-03 | Kiểm tra `source`/`target`, port, số lượng kết nối và phạm vi (scope). | FR-EDGE-05/06, FR-VAL-02/04 |
 | V-04 | Kiểm tra khả năng tiếp cận, điều kiện kết thúc, DAG theo từng scope và back-edge chỉ quay về `return` của Loop sở hữu; không có vòng lặp lồng nhau hoặc chu trình tùy ý. | FR-VAL-04 |
 | V-05 | Kiểm tra config, TypeSpec, biến/`initialValue`, cú pháp expression, số lượng và kiểu đối số của operator ở mức tĩnh. | FR-VAL-03/05 |
 | V-06 | Kiểm tra Tool đã đăng ký, được phép sử dụng và đang khả dụng; kiểm tra arguments theo schema nếu có thể xác định tĩnh. | FR-VAL-05, FR-TOOL-04/06 |
 | V-07 | Kiểm tra nguồn binding, occurrence, path, tham chiếu Loop, biến đích của assignment và kiểu output; từ chối tham chiếu không tồn tại hoặc chắc chắn không khả dụng. | FR-VAL-03/05, FR-NODE-05 |
-| V-08 | Kiểm tra condition là Boolean, collection là Array, Output/assignment phù hợp schema nếu có thể xác định tĩnh. | FR-VAL-03/05 |
+| V-08 | Kiểm tra condition là Boolean, collection là Array, Output là object và assignment phù hợp kiểu biến nếu có thể xác định tĩnh. | FR-VAL-03/05 |
 | V-09 | Kiểm tra Error Edge đúng port/target/scope; Error Reference không trỏ đến lỗi chắc chắn chưa được định tuyến trước thời điểm đọc. | FR-VAL-04/05, FR-EXEC-07 |
 
 Các quy tắc bổ sung:
@@ -720,16 +721,16 @@ Các quy tắc bổ sung:
 - Nếu một tham chiếu chỉ tồn tại trên một số nhánh, validator có thể phát cảnh báo (warning); nếu luồng thực tế đi vào nhánh không có giá trị thì runtime phải phát sinh lỗi.
 - Phân tích phải tôn trọng quy tắc short-circuit.
 - Validation không được tạo tác động phụ.
-- Ví dụ `Start → A → B → C`: C đọc output của A là hợp lệ; A đọc output của C chắc chắn không hợp lệ. Sau điểm hội tụ, output chỉ tồn tại ở nhánh `true` có thể bị Missing nếu luồng thực thi đến từ nhánh `false`. Không cần Merge Node.
+- Ví dụ `Trigger → A → B → C`: C đọc output của A là hợp lệ; A đọc output của C chắc chắn không hợp lệ. Sau điểm hội tụ, output chỉ tồn tại ở nhánh `true` có thể bị Missing nếu luồng thực thi đến từ nhánh `false`. Không cần Merge Node.
 
 ### 8.2. Các giai đoạn kiểm tra
 
 | Giai đoạn | Nội dung kiểm tra / xử lý khi thất bại |
 |---|---|
 | Kiểm tra Draft/Version | Thực hiện V-01–09; không cần dữ liệu đầu vào của Run; trả về diagnostics và không thực thi Workflow. |
-| Preflight | Thực hiện lại V-01–09 trên Version được chọn; kiểm tra quyền sở hữu, trạng thái xóa mềm và `inputSchema`; từ chối trước khi thực hiện tác vụ nghiệp vụ nếu thất bại. |
+| Preflight | Thực hiện lại V-01–09 trên Version được chọn; kiểm tra phiên đăng nhập, quyền sở hữu theo FR-ACC-06, trạng thái xóa mềm và dữ liệu đầu vào là object; từ chối trước khi thực hiện tác vụ nghiệp vụ nếu thất bại. |
 | Runtime trước khi thực hiện tác vụ | Kiểm tra ref/path/occurrence, Missing, kiểu expression/arguments, trạng thái khả dụng của Tool và giới hạn thực thi; xử lý theo quy tắc Node error/fatal tại §7.4. |
-| Runtime trước khi commit | Kiểm tra kết quả handler, schema output/assignment và deadline; nếu lỗi thì không ghi nhận thành công. |
+| Runtime trước khi commit | Kiểm tra kết quả handler, kiểu output/assignment theo hợp đồng Node, Tool hoặc biến và deadline; nếu lỗi thì không ghi nhận thành công. |
 
 Việc vượt qua validation không chứng minh Workflow sẽ thực hiện SOP đúng hoặc Tool bên ngoài chắc chắn thành công. Đánh giá hiệu quả thuộc OI-11.
 
@@ -744,7 +745,7 @@ Ví dụ:
     {
       "severity": "error",
       "code": "NODE_CONFIG_REQUIRED",
-      "message": "Tool node requires toolId",
+      "message": "Action node requires toolId",
       "nodeId": "checkInventory",
       "path": ["nodes", 1, "config", "toolId"]
     }
@@ -763,7 +764,7 @@ Các quy tắc:
 - Trình soạn thảo phải đánh dấu vị trí lỗi dựa trên ID/path.
 - Nếu Workflow do LLM sinh không hợp lệ, hệ thống phải báo lỗi và không cho thực thi. Không bắt buộc có cơ chế tự động sửa lỗi (auto-repair).
 
-**Truy vết:** FR-VAL-01–08, AC-VAL-01–08, AC-EDGE-02/03/06, FR-AI-04, DR-10, NFR-03/06.
+**Truy vết:** FR-VAL-01–08, [AC-VAL-01 — Chấp nhận Workflow hợp lệ](../SRS_Detail.md#ac-val-01), [AC-VAL-02 — Kiểm tra điểm đầu và kết thúc](../SRS_Detail.md#ac-val-02), [AC-VAL-03 — Từ chối Node và Edge sai](../SRS_Detail.md#ac-val-03), [AC-VAL-04 — Kiểm tra cấu hình tĩnh](../SRS_Detail.md#ac-val-04), [AC-VAL-05 — Từ chối chu trình ngoài Loop](../SRS_Detail.md#ac-val-05), [AC-VAL-06 — Kiểm tra biến khả dụng](../SRS_Detail.md#ac-val-06), [AC-VAL-07 — Chặn Run không hợp lệ](../SRS_Detail.md#ac-val-07), [AC-VAL-08 — Kiểm tra thứ tự tham chiếu](../SRS_Detail.md#ac-val-08), [AC-EDGE-02 — Từ chối kết nối không hợp lệ](../SRS_Detail.md#ac-edge-02), [AC-EDGE-03 — Xóa Node có tham chiếu](../SRS_Detail.md#ac-edge-03), [AC-EDGE-06 — Xử lý output chưa khả dụng](../SRS_Detail.md#ac-edge-06), FR-AI-04, DR-10, NFR-03/06.
 
 ---
 
@@ -780,7 +781,7 @@ Các quy tắc:
 ### 9.2. Thành phần sinh Workflow bằng LLM
 
 - Nhận nội dung SOP hoặc yêu cầu bằng văn bản, `schemaVersion`, hợp đồng Workflow, Node Catalog và Tool Catalog được phép sử dụng.
-- Sinh ra Workflow Definition có khả năng tái sử dụng, bao gồm input schema và các binding cần thiết.
+- Sinh ra Workflow Definition có khả năng tái sử dụng, bao gồm các binding cần thiết. Dữ liệu đầu vào được truyền khi yêu cầu Run.
 - Không hard-code Workflow cho một test case cụ thể.
 - Không được tự tạo Tool implementation.
 - Kết quả do LLM sinh ra mặc định không được xem là đáng tin cậy.
@@ -797,7 +798,7 @@ Các quy tắc:
 - Không yêu cầu gọi LLM trong thời gian Workflow đang thực thi.
 - Provider, prompt, cơ chế truyền tải (transport) và lưu trữ dữ liệu liên quan thuộc SDD/API.
 
-**Truy vết:** BR-01/09, FR-WM-07, FR-UI-01–07, FR-AI-01–08, FR-TOOL-05/06, AC-AI-01–07.
+**Truy vết:** BR-01/09, FR-WM-07, FR-UI-01–07, FR-AI-01–08, FR-TOOL-05/06, [AC-AI-01 — Sinh Workflow từ SOP đại diện](../SRS_Detail.md#ac-ai-01), [AC-AI-02 — Từ chối Node và Tool không tồn tại](../SRS_Detail.md#ac-ai-02), [AC-AI-03 — Báo lỗi chuyển đổi kết quả](../SRS_Detail.md#ac-ai-03), [AC-AI-04 — Xử lý LLM không khả dụng](../SRS_Detail.md#ac-ai-04), [AC-AI-05 — Chờ người dùng yêu cầu chạy](../SRS_Detail.md#ac-ai-05), [AC-AI-06 — Tái sử dụng Version do LLM sinh](../SRS_Detail.md#ac-ai-06), [AC-AI-07 — Chặn Tool không khả dụng](../SRS_Detail.md#ac-ai-07).
 
 ---
 
@@ -805,7 +806,7 @@ Các quy tắc:
 
 Hai ví dụ dưới đây chỉ nhằm minh họa hợp đồng kỹ thuật; không phải SOP đã được kiểm chứng từ SOP-Bench. Workflow phải được lưu thành Version trước khi thực thi. Kết quả kỳ vọng trong ví dụ không phải kết quả kiểm thử thực tế.
 
-### 10.1. Ví dụ A — Tool, Conditional và nhánh lỗi
+### 10.1. Ví dụ A — Action, Control và nhánh lỗi
 
 Tool `checkInventory` được đăng ký theo §6.
 
@@ -813,24 +814,12 @@ Tool `checkInventory` được đăng ký theo §6.
 {
   "schemaVersion": "1.0",
   "name": "Inventory decision",
-  "inputSchema": {
-    "type": "object",
-    "properties": { "productId": { "type": "string" } },
-    "required": ["productId"],
-    "additionalProperties": false
-  },
-  "outputSchema": {
-    "type": "object",
-    "properties": { "decision": { "type": "string" } },
-    "required": ["decision"],
-    "additionalProperties": false
-  },
   "variables": {},
   "nodes": [
-    { "id": "start", "type": "start", "config": {} },
+    { "id": "trigger", "type": "trigger", "config": {} },
     {
       "id": "inventory",
-      "type": "tool",
+      "type": "action",
       "config": {
         "toolId": "checkInventory",
         "arguments": {
@@ -847,7 +836,7 @@ Tool `checkInventory` được đăng ký theo §6.
     },
     {
       "id": "check",
-      "type": "conditional",
+      "type": "control",
       "config": {
         "condition": {
           "kind": "ref",
@@ -892,7 +881,7 @@ Tool `checkInventory` được đăng ký theo §6.
   "edges": [
     {
       "id": "e1",
-      "source": "start",
+      "source": "trigger",
       "sourcePort": "next",
       "target": "inventory",
       "targetPort": "in"
@@ -931,11 +920,11 @@ Tool `checkInventory` được đăng ký theo §6.
 
 | Dữ liệu đầu vào / hành vi giả lập | Kết quả kỳ vọng |
 |---|---|
-| `{"productId":"A"}`, `available=true` | start → inventory → check → approved; Run `Completed` với `{"decision":"APPROVED"}`. |
-| `{"productId":"B"}`, `available=false` | start → inventory → check → rejected; Run `Completed` với `{"decision":"REJECTED"}`; không có lỗi kỹ thuật. |
-| `{"productId":"C"}`, Tool trả lỗi | start → inventory(`Failed`) → unavailable; Run `Completed` với `{"decision":"UNAVAILABLE"}`; vẫn lưu lỗi của inventory. |
-| C, bỏ e5 và Node unavailable khỏi Definition | start → inventory(`Failed`); Run `Failed`, không có Business Result cuối cùng. |
-| `{"productId":42}` | Preflight từ chối; không gọi Tool. |
+| `{"productId":"A"}`, `available=true` | trigger → inventory → check → approved; Run `Completed` với `{"decision":"APPROVED"}`. |
+| `{"productId":"B"}`, `available=false` | trigger → inventory → check → rejected; Run `Completed` với `{"decision":"REJECTED"}`; không có lỗi kỹ thuật. |
+| `{"productId":"C"}`, Tool trả lỗi | trigger → inventory(`Failed`) → unavailable; Run `Completed` với `{"decision":"UNAVAILABLE"}`; vẫn lưu lỗi của inventory. |
+| C, bỏ e5 và Node unavailable khỏi Definition | trigger → inventory(`Failed`); Run `Failed`, không có Business Result cuối cùng. |
+| `{"productId":42}` | Binding tham số sai kiểu khi gọi Action; Tool không được gọi và Engine xử lý lỗi theo nhánh lỗi nếu có. |
 
 ### 10.2. Ví dụ B — For Each và biến tích lũy
 
@@ -943,26 +932,6 @@ Tool `checkInventory` được đăng ký theo §6.
 {
   "schemaVersion": "1.0",
   "name": "Sum prices",
-  "inputSchema": {
-    "type": "object",
-    "properties": {
-      "prices": {
-        "type": "array",
-        "items": { "type": "number" }
-      }
-    },
-    "required": ["prices"],
-    "additionalProperties": false
-  },
-  "outputSchema": {
-    "type": "object",
-    "properties": {
-      "total": { "type": "number" },
-      "count": { "type": "number" }
-    },
-    "required": ["total", "count"],
-    "additionalProperties": false
-  },
   "variables": {
     "total": {
       "schema": { "type": "number" },
@@ -970,7 +939,7 @@ Tool `checkInventory` được đăng ký theo §6.
     }
   },
   "nodes": [
-    { "id": "start", "type": "start", "config": {} },
+    { "id": "trigger", "type": "trigger", "config": {} },
     {
       "id": "eachPrice",
       "type": "loop",
@@ -984,7 +953,7 @@ Tool `checkInventory` được đăng ký theo §6.
     },
     {
       "id": "sum",
-      "type": "transformation",
+      "type": "transform",
       "scope": "eachPrice",
       "config": {
         "value": {
@@ -1036,7 +1005,7 @@ Tool `checkInventory` được đăng ký theo §6.
   "edges": [
     {
       "id": "e1",
-      "source": "start",
+      "source": "trigger",
       "sourcePort": "next",
       "target": "eachPrice",
       "targetPort": "in"
@@ -1080,20 +1049,20 @@ Tool `checkInventory` được đăng ký theo §6.
 ```
 
 - Với một Run mới có `{"prices":[]}`, kết quả là `Completed` với `{"total":0,"count":0}` và không có body record.
-- Nếu input sai kiểu, preflight phải từ chối.
+- Nếu `prices` không phải Array, Loop phải báo lỗi khi phân giải collection; không chạy body.
 - Giả sử giới hạn iteration là 2 và input là `[1,2,3]`, Run chuyển sang `Failed` trước iteration thứ 3 và không chạy Output. Không được xem `total=3` là Business Result cuối cùng. Giá trị giới hạn 2 chỉ nhằm minh họa.
 
 ### 10.3. Các trường hợp kiểm tra hợp đồng
 
 | Tình huống | Kết quả kỳ vọng / truy vết |
 |---|---|
-| Transformation không có `assignTo` | Chỉ tạo output; biến không thay đổi (AC-NODE-14). |
-| Gán sai kiểu hoặc biến chưa được khai báo | Validation tĩnh thất bại nếu xác định được; nếu không thì runtime phát sinh lỗi và không ghi biến (AC-NODE-14, AC-VAL-06). |
+| Transform không có `assignTo` | Chỉ tạo output; biến không thay đổi ([AC-NODE-14 — Gán biến bằng Transform](../SRS_Detail.md#ac-node-14)). |
+| Gán sai kiểu hoặc biến chưa được khai báo | Validation tĩnh thất bại nếu xác định được; nếu không thì runtime phát sinh lỗi và không ghi biến ([AC-NODE-14 — Gán biến bằng Transform](../SRS_Detail.md#ac-node-14), [AC-VAL-06 — Kiểm tra biến khả dụng](../SRS_Detail.md#ac-val-06)). |
 | `isNull` với giá trị null thật / Missing | Lần lượt trả về `true` / phát sinh lỗi (DR-06, FR-EXEC-04). |
-| C đọc input và output của A/B đã thực thi | Đọc đúng giá trị; không chạy lại A/B (AC-EDGE-05). |
-| Nhánh false đọc output chỉ tồn tại ở nhánh true sau điểm hội tụ | Nếu expression được phân giải thì giá trị Missing dẫn đến định tuyến lỗi hoặc Run Failed (AC-EDGE-06). |
-| Error → Transformation → Output hợp lệ | Run `Completed`; giữ lỗi gốc và không chạy nhánh thành công (AC-EXEC-10). |
-| LLM sinh `extractValue`, `errorHandling` hoặc Tool chưa đăng ký | Validation/preflight thất bại; không thực thi (AC-NODE-01, AC-AI-02). |
+| C đọc input và output của A/B đã thực thi | Đọc đúng giá trị; không chạy lại A/B ([AC-EDGE-05 — Đọc nhiều nguồn dữ liệu](../SRS_Detail.md#ac-edge-05)). |
+| Nhánh false đọc output chỉ tồn tại ở nhánh true sau điểm hội tụ | Nếu expression được phân giải thì giá trị Missing dẫn đến định tuyến lỗi hoặc Run Failed ([AC-EDGE-06 — Xử lý output chưa khả dụng](../SRS_Detail.md#ac-edge-06)). |
+| Error → Transform → Output hợp lệ | Run `Completed`; giữ lỗi gốc và không chạy nhánh thành công ([AC-EXEC-10 — Chuyển sang nhánh lỗi](../SRS_Detail.md#ac-exec-10)). |
+| LLM sinh `extractValue`, `errorHandling` hoặc Tool chưa đăng ký | Validation/preflight thất bại; không thực thi ([AC-NODE-01 — Danh mục sáu loại Node](../SRS_Detail.md#ac-node-01), [AC-AI-02 — Từ chối Node và Tool không tồn tại](../SRS_Detail.md#ac-ai-02)). |
 
 ---
 
@@ -1105,11 +1074,11 @@ Các mã WNS được giữ nguyên từ v0.1 để thuận tiện truy vết. N
 |---|---|---|
 | WNS-01 | Sử dụng `schemaVersion` trong JSON; tách snapshot Workflow khỏi metadata quản lý. | OI-02 |
 | WNS-02 | Sử dụng TypeSpec, phân biệt nullable/Missing, giới hạn number ở finite binary64 và yêu cầu chuyển đổi kiểu tường minh. | OI-08 |
-| WNS-03 | Biểu diễn Expression bằng AST theo danh sách cho phép; binding chỉ đọc; Transformation được ghi tối đa một biến trong mỗi lượt; biến có phạm vi toàn Run. | OI-08 |
+| WNS-03 | Biểu diễn Expression bằng AST theo danh sách cho phép; binding chỉ đọc; Transform được ghi tối đa một biến trong mỗi lượt; biến có phạm vi toàn Run. | OI-08 |
 | WNS-04 | Output bất biến, được định danh theo occurrence `root`/`current`/`iteration`; không tự động tham chiếu iteration trước. | OI-08 |
 | WNS-05 | Tách Control Edge khỏi Data Connection; Data Connection được suy ra từ binding; điểm hội tụ không phải cơ chế chờ tất cả nhánh. | OI-14 |
 | WNS-06 | Loop có `scope`/`body`/`return`/`done`; không hỗ trợ Loop lồng nhau; Output trong body kết thúc Run và Loop có thể ở trạng thái `EndedEarly`. | OI-06/14 |
-| WNS-07 | Conditional/Loop/Tool/Transformation có thể có Error Port; lỗi trong body không được nhảy tùy ý ra root; ErrorRecord phải được làm sạch dữ liệu. | OI-07/14 |
+| WNS-07 | Control/Loop/Action/Transform có thể có Error Port; lỗi trong body không được nhảy tùy ý ra root; ErrorRecord phải được làm sạch dữ liệu. | OI-07/14 |
 | WNS-08 | Tool contract độc lập với Node; không thay đổi hợp đồng không tương thích dưới cùng Tool ID; không có cơ chế quản lý phiên bản Tool riêng. | OI-12 |
 | WNS-09 | Preflight thất bại thì từ chối trước khi tạo business run; diagnostics có ID/path/code; Execution Record được phân biệt theo occurrence. | FR-VAL/EXEC/MON |
 | WNS-10 | Quy định ngữ nghĩa của các giới hạn thực thi; giá trị cụ thể và cơ chế cancellation được chốt trong SDD. | OI-09 / SDD |
@@ -1127,7 +1096,6 @@ Các mã WNS được giữ nguyên từ v0.1 để thuận tiện truy vết. N
 ## 12. Truy vết yêu cầu
 
 - Sử dụng các mã truy vết ở cuối §2–9 và các AC trong §10.3.
-- FR-NODE-09/13 và EV-01–07 đã được loại bỏ (Retired); không triển khai lại các khả năng này dưới tên gọi khác.
 - Các AC/NFR trong SRS vẫn có hiệu lực, kể cả khi không được lặp lại trong tài liệu này.
 - NFR-01/02/07 và các chi tiết NFR-04/08 tiếp tục được thiết kế trong SDD.
 
@@ -1139,8 +1107,9 @@ Các mã WNS được giữ nguyên từ v0.1 để thuận tiện truy vết. N
 |---|---|---|
 | 0.1 | Khởi tạo hợp đồng kỹ thuật dùng chung, dựa trên Scope v1.1 và SRS v0.4. | Bản dự thảo |
 | 0.2 | Rút gọn phần diễn giải, giữ nguyên hợp đồng kỹ thuật, các đề xuất thiết kế và hai ví dụ Workflow JSON. | Bản dự thảo — Chờ nhóm rà soát |
-| 0.3 | Chuẩn hóa cách diễn đạt sang tiếng Việt; thống nhất thuật ngữ và cách trình bày; cập nhật tài liệu cơ sở theo Scope v1.2 và SRS chi tiết v0.6. Không chủ ý thay đổi cấu trúc dữ liệu, quy tắc thực thi hoặc phạm vi kỹ thuật đã mô tả ở v0.2. | Bản dự thảo — Chờ nhóm rà soát |
+| 0.3 | Chuẩn hóa cách diễn đạt sang tiếng Việt; thống nhất thuật ngữ và cách trình bày; cập nhật tài liệu cơ sở theo Scope v1.2 và SRS chi tiết v0.10. Không chủ ý thay đổi cấu trúc dữ liệu, quy tắc thực thi hoặc phạm vi kỹ thuật đã mô tả ở v0.2. | Bản dự thảo — Chờ nhóm rà soát |
 
 ---
 
 _Kết thúc tài liệu Đặc tả Workflow và Node._
+| 0.4 | Đồng bộ SRS v0.10, kiểm tra quyền sở hữu theo tài khoản, đặt tên cho tham chiếu AC và bỏ schema đầu vào/đầu ra khỏi Workflow Definition. | Bản dự thảo — Chờ nhóm rà soát |
