@@ -4,7 +4,7 @@
 **Phiên bản tài liệu:** 0.6  
 **Trạng thái:** Bản dự thảo — Chờ nhóm rà soát  
 **Ngày cập nhật:** 02/01/2027  
-**Tài liệu cơ sở:** [Scope v1.4](../Scope.md), [SRS chi tiết v0.11](../SRS_Detail.md) và `WNS_Review_Decisions_VI_Aligned.md`
+**Tài liệu cơ sở:** [Scope v1.4](../Scope.md), [SRS chi tiết v0.11](../SRS_Detail.md)
 
 **Vai trò:** Hợp đồng kỹ thuật dùng chung cho Trình soạn thảo, Bộ kiểm tra tính hợp lệ, Bộ máy thực thi (Execution Engine), thành phần sinh Workflow bằng LLM và hệ thống kiểm thử.
 
